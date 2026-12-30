@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Octavio — 43rd Birthday Celebration</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cinzel & Great Vibes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Great+Vibes&display=swap" rel="stylesheet" />
+
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --navy-deep: #030f1f;
+      --navy-mid: #071b34;
+      --navy-card: #05162b;
+      --gold-light: #fff0b8;
+      --gold-main: #d4af37;
+      --gold-bright: #f5d061;
+      --gold-dark: #997418;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 20%, var(--navy-mid) 0%, var(--navy-deep) 70%);
+      color: var(--gold-light);
+      font-family: 'Cinzel', serif;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Cinzel', serif;
+    }
+
+    .font-script {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    /* Gold shimmer text */
+    .text-gold-shimmer {
+      background: linear-gradient(
+        110deg,
+        #c89b2b 0%,
+        #f7d979 30%,
+        #fff3c4 50%,
+        #e5be4f 70%,
+        #b88b1e 100%
+      );
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 5s linear infinite;
+      filter: drop-shadow(0 2px 10px rgba(212, 175, 55, 0.25));
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+
+    /* Ambient gold glow behind card */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(212, 175, 55, 0.14), transparent 40%),
+        radial-gradient(circle at 82% 75%, rgba(212, 175, 55, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 50%, rgba(245, 208, 97, 0.06), transparent 60%);
+      z-index: 0;
+    }
+
+    /* Card double gold border */
+    .invite-outer-frame {
+      background: linear-gradient(160deg, rgba(6, 24, 48, 0.96), rgba(3, 14, 29, 0.98));
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow:
+        0 25px 70px rgba(0, 0, 0, 0.78),
+        0 0 40px rgba(212, 175, 55, 0.12),
+        inset 0 0 30px rgba(212, 175, 55, 0.06);
+    }
+
+    .invite-inner-frame {
+      border: 1.5px solid rgba(212, 175, 55, 0.85);
+      box-shadow: inset 0 0 0 4px rgba(3, 15, 31, 0.9), inset 0 0 0 5px rgba(212, 175, 55, 0.3);
+    }
+
+    /* Floating Balloons */
+    .balloon {
+      position: fixed;
+      border-radius: 50% 50% 48% 48%;
+      pointer-events: none;
+      z-index: 1;
+      animation: floatBalloon 7s ease-in-out infinite;
+      box-shadow:
+        inset -10px -16px 22px rgba(0, 0, 0, 0.45),
+        inset 8px 10px 18px rgba(255, 255, 255, 0.25),
+        0 18px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .balloon::before {
+      content: "";
+      position: absolute;
+      bottom: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 8px;
+      border-radius: 2px 2px 5px 5px;
+      background: inherit;
+      filter: brightness(0.8);
+    }
+
+    .balloon::after {
+      content: "";
+      position: absolute;
+      bottom: -90px;
+      left: 50%;
+      width: 1px;
+      height: 84px;
+      background: linear-gradient(to bottom, rgba(245, 208, 97, 0.85), rgba(245, 208, 97, 0.1) 70%, transparent);
+      transform-origin: top center;
+    }
+
+    .balloon-gold {
+      background: radial-gradient(circle at 30% 28%, #fff6d1 0%, #f0c954 32%, #b8871c 74%, #6a4a07 100%);
+    }
+
+    .balloon-navy {
+      background: radial-gradient(circle at 32% 28%, #34598c 0%, #102a4e 42%, #051226 80%, #020812 100%);
+    }
+
+    .balloon-confetti {
+      background:
+        radial-gradient(circle at 22% 35%, #f7d774 0 2.5px, transparent 3px),
+        radial-gradient(circle at 65% 24%, #fff3c4 0 2px, transparent 2.5px),
+        radial-gradient(circle at 44% 58%, #d4af37 0 3px, transparent 3.5px),
+        radial-gradient(circle at 76% 62%, #f5d061 0 2.5px, transparent 3px),
+        radial-gradient(circle at 30% 78%, #d4af37 0 2px, transparent 2.5px),
+        radial-gradient(circle at 55% 40%, #ffe699 0 1.8px, transparent 2.4px),
+        radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.55) 0%, rgba(245, 208, 97, 0.18) 38%, rgba(10, 26, 48, 0.5) 85%);
+      border: 1px solid rgba(255, 232, 163, 0.45);
+    }
+
+    @keyframes floatBalloon {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-20px) rotate(2.5deg); }
+    }
+
+    /* Background sparkles & stars */
+    .sparkle-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      color: var(--gold-bright);
+      animation: twinkle 4s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85) translateY(0); }
+      50% { opacity: 0.95; transform: scale(1.15) translateY(-6px); }
+    }
+
+    /* Buttons */
+    .btn-gold {
+      background: linear-gradient(135deg, #f5d061 0%, #d4af37 55%, #b5891d 100%);
+      color: #041326;
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(212, 175, 55, 0.42);
+      filter: brightness(1.06);
+    }
+
+    .btn-outline-gold {
+      background: rgba(5, 22, 43, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.7);
+      color: #f7df91;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-outline-gold:hover {
+      transform: translateY(-2px);
+      background: rgba(212, 175, 55, 0.16);
+      border-color: #f5d061;
+    }
+
+    /* Modal backdrop animation */
+    .modal-backdrop {
+      backdrop-filter: blur(6px);
+      animation: fadeIn 0.22s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-panel {
+      animation: popIn 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+  </style>
+</head>
+<body class="relative min-h-screen flex items-center justify-center px-3 py-8 sm:p-6">
+
+  <!-- Ambient gold glow -->
+  <div class="ambient-glow"></div>
+
+  <!-- Optional background audio (place music.mp3 in same folder if desired) -->
+  <audio id="bgMusic" src="./music.mp3" loop preload="none"></audio>
+
+  <!-- Music Toggle Button (Top-Right) -->
+  <button
+    id="musicToggleBtn"
+    type="button"
+    class="fixed top-3 right-3 sm:top-5 sm:right-5 z-30 btn-outline-gold rounded-full px-3.5 py-2 text-[11px] sm:text-xs font-semibold tracking-wider uppercase flex items-center gap-2 cursor-pointer"
+    aria-label="Activar o desactivar música"
+  >
+    <svg id="musicIconOff" class="w-4 h-4 text-[#f5d061]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+      <line x1="23" y1="9" x2="17" y2="15"/>
+      <line x1="17" y1="9" x2="23" y2="15"/>
+    </svg>
+    <svg id="musicIconOn" class="w-4 h-4 text-[#f5d061] hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+    </svg>
+    <span id="musicLabel">Música OFF</span>
+  </button>
+
+  <!-- Floating Confetti Trigger Button (Bottom-Right) -->
+  <button
+    id="confettiFloatBtn"
+    type="button"
+    class="fixed bottom-4 right-4 z-30 btn-gold rounded-full p-3.5 sm:px-4 sm:py-2.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider cursor-pointer"
+    title="Lanzar confeti"
+  >
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2z"/>
+      <path d="M5 18l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2z"/>
+      <path d="M19 15l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8.8-1.7z"/>
+    </svg>
+    <span class="hidden sm:inline">Celebrar</span>
+  </button>
+
+  <!-- Decorative Floating Balloons (positioned gracefully along sides, scaled for mobile) -->
+  <!-- Left Side -->
+  <div class="balloon balloon-navy w-14 h-16 sm:w-28 sm:h-32 -left-4 sm:left-4 top-6 sm:top-8" style="animation-delay: 0s;"></div>
+  <div class="balloon balloon-gold w-12 h-14 sm:w-24 sm:h-28 left-8 sm:left-24 -top-2 sm:top-4" style="animation-delay: 1.1s;"></div>
+  <div class="balloon balloon-confetti w-14 h-16 sm:w-28 sm:h-32 -left-5 sm:left-2 top-36 sm:top-44" style="animation-delay: 0.5s;"></div>
+  <div class="balloon balloon-gold hidden md:block w-24 h-28 left-8 top-[54%]" style="animation-delay: 1.7s;"></div>
+  <div class="balloon balloon-confetti hidden md:block w-28 h-32 left-2 bottom-16" style="animation-delay: 2.3s;"></div>
+
+  <!-- Right Side -->
+  <div class="balloon balloon-navy hidden sm:block w-28 h-32 -right-3 bottom-40" style="animation-delay: 0.8s;"></div>
+  <div class="balloon balloon-confetti w-14 h-16 sm:w-24 sm:h-28 -right-4 sm:right-8 bottom-20 sm:bottom-24" style="animation-delay: 1.9s;"></div>
+  <div class="balloon balloon-gold w-14 h-16 sm:w-28 sm:h-32 right-2 sm:-right-2 -bottom-4 sm:bottom-2" style="animation-delay: 0.4s;"></div>
+
+  <!-- Scattered Background Stars / Hearts / Dots Container -->
+  <div id="particlesLayer" aria-hidden="true"></div>
+
+  <!-- Main Invitation Card -->
+  <main class="relative z-10 w-full max-w-[540px] mx-auto my-6">
+    <section class="invite-outer-frame rounded-2xl p-3 sm:p-4">
+      <div class="invite-inner-frame rounded-xl px-5 py-9 sm:px-10 sm:py-12 text-center relative">
+
+        <!-- Top Text -->
+        <p class="font-display text-[11px] sm:text-xs tracking-[0.28em] uppercase text-[#f7e3a1]">
+          Please join us for a
+        </p>
+
+        <!-- Main Title -->
+        <h1 class="font-script text-gold-shimmer text-5xl sm:text-7xl leading-tight mt-2 mb-1">
+          43rd Birthday
+        </h1>
+
+        <!-- Subtitle -->
+        <p class="font-display text-xs sm:text-sm tracking-[0.38em] uppercase text-[#e6c36a]">
+          Celebration
+        </p>
+
+        <!-- Gold Divider with Heart -->
+        <div class="flex items-center justify-center gap-3 my-6" aria-hidden="true">
+          <span class="h-[1px] w-16 sm:w-24 bg-gradient-to-r from-transparent via-[#d4af37] to-[#f5d061]"></span>
+          <span class="text-[#f5d061] text-base leading-none drop-shadow">♥</span>
+          <span class="h-[1px] w-16 sm:w-24 bg-gradient-to-l from-transparent via-[#d4af37] to-[#f5d061]"></span>
+        </div>
+
+        <!-- Honoring -->
+        <p class="font-display text-[11px] sm:text-xs tracking-[0.32em] uppercase text-[#f7e3a1]">
+          Honoring
+        </p>
+
+        <!-- Honoree Name -->
+        <h2 class="font-script text-gold-shimmer text-6xl sm:text-8xl leading-[1.05] mt-1">
+          Octavio
+        </h2>
+
+        <!-- Gold Flourish with Star -->
+        <div class="flex items-center justify-center gap-3 mt-3 mb-7" aria-hidden="true">
+          <svg class="w-16 sm:w-24 h-4 text-[#d4af37]" viewBox="0 0 100 16" fill="none">
+            <path d="M98 8 C70 8, 50 2, 22 8 C12 10, 6 12, 4 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="4" cy="7" r="2" fill="currentColor"/>
+          </svg>
+          <span class="text-[#f5d061] text-xl leading-none drop-shadow">★</span>
+          <svg class="w-16 sm:w-24 h-4 text-[#d4af37] scale-x-[-1]" viewBox="0 0 100 16" fill="none">
+            <path d="M98 8 C70 8, 50 2, 22 8 C12 10, 6 12, 4 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="4" cy="7" r="2" fill="currentColor"/>
+          </svg>
+        </div>
+
+        <!-- Date Block (3 Columns) -->
+        <div class="grid grid-cols-3 items-center py-4 px-1 border-y border-[#d4af37]/35">
+          <div class="font-display text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#f7e3a1]">
+            Wednesday
+          </div>
+          <div class="border-x border-[#d4af37]/75 px-2">
+            <div class="font-display text-[10px] sm:text-xs tracking-[0.2em] uppercase text-[#f7e3a1]">
+              January
+            </div>
+            <div class="font-display text-3xl sm:text-5xl font-bold text-[#ffd97d] leading-none my-1">
+              06
+            </div>
+            <div class="font-display text-[10px] sm:text-xs tracking-[0.2em] text-[#f7e3a1]">
+              2027
+            </div>
+          </div>
+          <div class="font-display text-[10px] sm:text-xs tracking-[0.18em] uppercase text-[#f7e3a1]">
+            06:00 PM
+          </div>
+        </div>
+
+        <!-- Live Countdown Timer -->
+        <div class="mt-7">
+          <p class="font-display text-[10px] tracking-[0.26em] uppercase text-[#d4af37] mb-3">
+            Faltan
+          </p>
+          <div class="grid grid-cols-4 gap-2 sm:gap-3">
+            <div class="rounded-lg bg-[#031022]/90 border border-[#d4af37]/40 py-2.5 px-1">
+              <div id="cdDays" class="text-xl sm:text-2xl font-bold text-[#ffe08a] leading-none">00</div>
+              <div class="text-[9px] sm:text-[10px] uppercase tracking-widest text-[#d4af37] mt-1">Días</div>
+            </div>
+            <div class="rounded-lg bg-[#031022]/90 border border-[#d4af37]/40 py-2.5 px-1">
+              <div id="cdHours" class="text-xl sm:text-2xl font-bold text-[#ffe08a] leading-none">00</div>
+              <div class="text-[9px] sm:text-[10px] uppercase tracking-widest text-[#d4af37] mt-1">Horas</div>
+            </div>
+            <div class="rounded-lg bg-[#031022]/90 border border-[#d4af37]/40 py-2.5 px-1">
+              <div id="cdMinutes" class="text-xl sm:text-2xl font-bold text-[#ffe08a] leading-none">00</div>
+              <div class="text-[9px] sm:text-[10px] uppercase tracking-widest text-[#d4af37] mt-1">Min</div>
+            </div>
+            <div class="rounded-lg bg-[#031022]/90 border border-[#d4af37]/40 py-2.5 px-1">
+              <div id="cdSeconds" class="text-xl sm:text-2xl font-bold text-[#ffe08a] leading-none">00</div>
+              <div class="text-[9px] sm:text-[10px] uppercase tracking-widest text-[#d4af37] mt-1">Seg</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            id="openGiftBtn"
+            type="button"
+            class="btn-gold rounded-full py-3 px-5 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="8" width="18" height="4" rx="1"/>
+              <path d="M12 8v13"/>
+              <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
+              <path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>
+            </svg>
+            Abrir regalo
+          </button>
+
+          <button
+            id="openRsvpBtn"
+            type="button"
+            class="btn-outline-gold rounded-full py-3 px-5 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            Confirmar asistencia
+          </button>
+
+          <!-- Reemplaza el href con tu enlace real de Google Maps -->
+          <a
+            href="https://maps.google.com/?q=La+Esperanza,+Peru"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-outline-gold rounded-full py-2.5 px-4 text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            Ubicación
+          </a>
+
+          <!-- Google Calendar Direct Link (Jan 6, 2027, 18:00 - 22:00) -->
+          <a
+            href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Octavio%2043rd%20Birthday%20Celebration&dates=20270106T180000/20270106T220000&details=Celebraci%C3%B3n%20de%20los%2043%20a%C3%B1os%20de%20Octavio.%20C%C3%B3digo%20de%20vestimenta%3A%20Azul%20marino%20y%20dorado.&location=Ver%20ubicaci%C3%B3n%20en%20la%20invitaci%C3%B3n"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-outline-gold rounded-full py-2.5 px-4 text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            Agregar al Calendario
+          </a>
+        </div>
+
+        <p class="mt-6 text-[10px] tracking-[0.22em] uppercase text-[#d4af37]/70">
+          ¡Te esperamos para celebrar!
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Surprise Gift Modal -->
+  <div id="giftModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 modal-backdrop">
+    <div class="modal-panel w-full max-w-md rounded-2xl invite-outer-frame p-3">
+      <div class="invite-inner-frame rounded-xl p-6 sm:p-8 text-center relative">
+        <button
+          id="closeGiftModal"
+          type="button"
+          class="absolute top-3 right-3 text-[#d4af37] hover:text-[#fff3c4] p-1 cursor-pointer"
+          aria-label="Cerrar"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+
+        <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/60 flex items-center justify-center">
+          <svg class="w-8 h-8 text-[#f5d061]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="8" width="18" height="4" rx="1"/>
+            <path d="M12 8v13"/>
+            <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
+            <path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>
+          </svg>
+        </div>
+
+        <h3 class="font-script text-4xl sm:text-5xl text-gold-shimmer mb-2">¡Sorpresa!</h3>
+        <p class="text-xs tracking-[0.2em] uppercase text-[#d4af37] mb-4">Código de Vestimenta</p>
+
+        <div class="rounded-lg bg-[#031022] border border-[#d4af37]/45 py-3 px-4 mb-4">
+          <p class="text-sm sm:text-base font-semibold text-[#ffe08a] tracking-wider uppercase">
+            Azul marino y dorado
+          </p>
+        </div>
+
+        <p class="text-xs sm:text-sm leading-relaxed text-[#f7e3a1]/90 font-sans mb-6">
+          Tu presencia es el mejor regalo. Ven listo para una noche inolvidable celebrando los <strong class="text-[#ffe08a]">43 años de Octavio</strong> con música, brindis y mucha alegría.
+        </p>
+
+        <button
+          id="giftCloseBtn"
+          type="button"
+          class="btn-gold rounded-full py-2.5 px-7 text-xs font-bold uppercase tracking-wider cursor-pointer"
+        >
+          ¡Ahí estaré!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RSVP Modal -->
+  <div id="rsvpModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 modal-backdrop">
+    <div class="modal-panel w-full max-w-md rounded-2xl invite-outer-frame p-3">
+      <div class="invite-inner-frame rounded-xl p-6 sm:p-8 relative">
+        <button
+          id="closeRsvpModal"
+          type="button"
+          class="absolute top-3 right-3 text-[#d4af37] hover:text-[#fff3c4] p-1 cursor-pointer"
+          aria-label="Cerrar"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+
+        <div class="text-center mb-5">
+          <h3 class="font-script text-4xl sm:text-5xl text-gold-shimmer">Confirmar Asistencia</h3>
+          <p class="text-[11px] tracking-[0.2em] uppercase text-[#d4af37] mt-1">RSVP · Octavio 43</p>
+        </div>
+
+        <form id="rsvpForm" class="space-y-4 font-sans">
+          <div>
+            <label for="guestName" class="block text-xs uppercase tracking-wider text-[#f7e3a1] mb-1.5 font-display">
+              Nombre completo
+            </label>
+            <input
+              id="guestName"
+              type="text"
+              required
+              placeholder="Ej. Carlos Mendoza"
+              class="w-full rounded-lg bg-[#031022] border border-[#d4af37]/50 px-3.5 py-2.5 text-sm text-white placeholder:text-[#d4af37]/45 focus:outline-none focus:border-[#f5d061]"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="guestStatus" class="block text-xs uppercase tracking-wider text-[#f7e3a1] mb-1.5 font-display">
+                Asistencia
+              </label>
+              <select
+                id="guestStatus"
+                class="w-full rounded-lg bg-[#031022] border border-[#d4af37]/50 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#f5d061]"
+              >
+                <option value="Sí, asistiré">Sí, asistiré</option>
+                <option value="No podré ir">No podré ir</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="guestCount" class="block text-xs uppercase tracking-wider text-[#f7e3a1] mb-1.5 font-display">
+                Personas
+              </label>
+              <input
+                id="guestCount"
+                type="number"
+                min="1"
+                max="10"
+                value="1"
+                class="w-full rounded-lg bg-[#031022] border border-[#d4af37]/50 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#f5d061]"
+              />
+            </div>
+          </div>
+
+          <button
+            id="rsvpSubmitBtn"
+            type="submit"
+            class="w-full btn-gold rounded-full py-3 text-xs font-bold uppercase tracking-wider font-display cursor-pointer"
+          >
+            Enviar confirmación
+          </button>
+        </form>
+
+        <!-- RSVP Success Message -->
+        <div id="rsvpSuccess" class="hidden text-center py-4 font-sans">
+          <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center">
+            <svg class="w-7 h-7 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M20 6L9 17l-5-5"/>
+            </svg>
+          </div>
+          <h4 class="font-display text-base text-[#ffe08a] uppercase tracking-wider">¡Confirmación registrada!</h4>
+          <p id="rsvpSuccessText" class="text-sm text-[#f7e3a1]/90 mt-2"></p>
+          <button
+            id="rsvpDoneBtn"
+            type="button"
+            class="mt-5 btn-outline-gold rounded-full py-2 px-6 text-xs font-semibold uppercase tracking-wider font-display cursor-pointer"
+          >
+            Cerrar
+          </button>
+        </div>
+
+        <p id="musicNotice" class="hidden text-center text-[11px] text-[#f5d061]/80 mt-3 font-sans"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast for graceful audio fallback -->
+  <div id="toastMsg" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden rounded-full bg-[#05172e]/95 border border-[#d4af37]/70 px-4 py-2 text-xs text-[#ffe08a] shadow-lg font-sans"></div>
+
+  <script>
+    (function () {
+      // ============================================================
+      // 1. CONFIGURACIÓN OPCIONAL: Google Sheets / Formspree URL
+      // Pega tu URL aquí si quieres recibir las confirmaciones en vivo.
+      // Si se deja vacío, se guarda localmente en localStorage.
+      // ============================================================
+      const RSVP_WEBHOOK_URL = ""; // Ej: "https://script.google.com/macros/s/TU_ID/exec"
+
+      // ============================================================
+      // 2. Confeti Dorado y Azul Marino
+      // ============================================================
+      function fireConfetti(originY = 0.6) {
+        if (typeof confetti !== "function") return;
+        confetti({
+          particleCount: 95,
+          spread: 80,
+          origin: { y: originY },
+          colors: ["#f5d061", "#d4af37", "#fff3c4", "#0d2b52", "#ffffff"],
+        });
+      }
+
+      // ============================================================
+      // 3. Partículas decorativas (estrellas, corazones y puntos)
+      // ============================================================
+      const particlesLayer = document.getElementById("particlesLayer");
+      const symbols = ["★", "♥", "•", "✦", "•"];
+      for (let i = 0; i < 28; i++) {
+        const el = document.createElement("span");
+        el.className = "sparkle-particle";
+        el.textContent = symbols[i % symbols.length];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.top = Math.random() * 100 + "vh";
+        el.style.fontSize = (8 + Math.random() * 12) + "px";
+        el.style.animationDelay = (Math.random() * 4) + "s";
+        el.style.animationDuration = (3 + Math.random() * 4) + "s";
+        particlesLayer.appendChild(el);
+      }
+
+      // ============================================================
+      // 4. Cuenta regresiva en vivo al 6 de enero de 2027, 18:00
+      // ============================================================
+      const eventDate = new Date("2027-01-06T18:00:00");
+      const cdDays = document.getElementById("cdDays");
+      const cdHours = document.getElementById("cdHours");
+      const cdMinutes = document.getElementById("cdMinutes");
+      const cdSeconds = document.getElementById("cdSeconds");
+
+      function updateCountdown() {
+        const now = Date.now();
+        const diff = Math.max(0, eventDate.getTime() - now);
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((diff / (1000 * 60)) % 60);
+        const seconds = Math.floor((diff / 1000) % 60);
+
+        cdDays.textContent = String(days).padStart(2, "0");
+        cdHours.textContent = String(hours).padStart(2, "0");
+        cdMinutes.textContent = String(minutes).padStart(2, "0");
+        cdSeconds.textContent = String(seconds).padStart(2, "0");
+      }
+
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      // ============================================================
+      // 5. Botón flotante de confeti
+      // ============================================================
+      document.getElementById("confettiFloatBtn").addEventListener("click", function () {
+        fireConfetti(0.55);
+      });
+
+      // ============================================================
+      // 6. Modal del Regalo Sorpresa
+      // ============================================================
+      const giftModal = document.getElementById("giftModal");
+      const openGiftModal = () => {
+        giftModal.classList.remove("hidden");
+        giftModal.classList.add("flex");
+        fireConfetti(0.5);
+      };
+      const closeGiftModal = () => {
+        giftModal.classList.add("hidden");
+        giftModal.classList.remove("flex");
+      };
+
+      document.getElementById("openGiftBtn").addEventListener("click", openGiftModal);
+      document.getElementById("closeGiftModal").addEventListener("click", closeGiftModal);
+      document.getElementById("giftCloseBtn").addEventListener("click", closeGiftModal);
+      giftModal.addEventListener("click", (e) => {
+        if (e.target === giftModal) closeGiftModal();
+      });
+
+      // ============================================================
+      // 7. Modal RSVP (Confirmación de asistencia)
+      // ============================================================
+      const rsvpModal = document.getElementById("rsvpModal");
+      const rsvpForm = document.getElementById("rsvpForm");
+      const rsvpSuccess = document.getElementById("rsvpSuccess");
+      const rsvpSuccessText = document.getElementById("rsvpSuccessText");
+      const rsvpSubmitBtn = document.getElementById("rsvpSubmitBtn");
+
+      const openRsvpModal = () => {
+        rsvpForm.classList.remove("hidden");
+        rsvpSuccess.classList.add("hidden");
+        rsvpModal.classList.remove("hidden");
+        rsvpModal.classList.add("flex");
+      };
+      const closeRsvpModal = () => {
+        rsvpModal.classList.add("hidden");
+        rsvpModal.classList.remove("flex");
+      };
+
+      document.getElementById("openRsvpBtn").addEventListener("click", openRsvpModal);
+      document.getElementById("closeRsvpModal").addEventListener("click", closeRsvpModal);
+      document.getElementById("rsvpDoneBtn").addEventListener("click", closeRsvpModal);
+      rsvpModal.addEventListener("click", (e) => {
+        if (e.target === rsvpModal) closeRsvpModal();
+      });
+
+      rsvpForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const name = document.getElementById("guestName").value.trim();
+        const status = document.getElementById("guestStatus").value;
+        const guests = parseInt(document.getElementById("guestCount").value, 10) || 1;
+        if (!name) return;
+
+        rsvpSubmitBtn.disabled = true;
+        rsvpSubmitBtn.textContent = "Enviando...";
+
+        const entry = {
+          name,
+          status,
+          guests,
+          timestamp: new Date().toISOString(),
+        };
+
+        // Guardar respaldo local en localStorage
+        try {
+          const saved = JSON.parse(localStorage.getItem("octavio_rsvp_list") || "[]");
+          saved.push(entry);
+          localStorage.setItem("octavio_rsvp_list", JSON.stringify(saved));
+        } catch (err) {
+          console.warn("No se pudo guardar en localStorage:", err);
+        }
+
+        // Enviar a Google Sheets / Formspree si hay URL configurada
+        if (RSVP_WEBHOOK_URL) {
+          try {
+            await fetch(RSVP_WEBHOOK_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(entry),
+            });
+          } catch (err) {
+            console.warn("Error al enviar al webhook:", err);
+          }
+        }
+
+        rsvpSubmitBtn.disabled = false;
+        rsvpSubmitBtn.textContent = "Enviar confirmación";
+        rsvpForm.classList.add("hidden");
+        rsvpSuccess.classList.remove("hidden");
+        rsvpSuccessText.textContent =
+          `¡Gracias, ${name}! Registramos tu respuesta: "${status}" (${guests} ${guests === 1 ? "persona" : "personas"}).`;
+        fireConfetti(0.5);
+        rsvpForm.reset();
+      });
+
+      // ============================================================
+      // 8. Música de fondo opcional (./music.mp3)
+      // ============================================================
+      const bgMusic = document.getElementById("bgMusic");
+      const musicToggleBtn = document.getElementById("musicToggleBtn");
+      const musicLabel = document.getElementById("musicLabel");
+      const musicIconOn = document.getElementById("musicIconOn");
+      const musicIconOff = document.getElementById("musicIconOff");
+      const toastMsg = document.getElementById("toastMsg");
+      let musicPlaying = false;
+      let toastTimer = null;
+
+      function showToast(text) {
+        toastMsg.textContent = text;
+        toastMsg.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastMsg.classList.add("hidden");
+        }, 3200);
+      }
+
+      musicToggleBtn.addEventListener("click", async function () {
+        if (musicPlaying) {
+          bgMusic.pause();
+          musicPlaying = false;
+          musicLabel.textContent = "Música OFF";
+          musicIconOn.classList.add("hidden");
+          musicIconOff.classList.remove("hidden");
+        } else {
+          try {
+            await bgMusic.play();
+            musicPlaying = true;
+            musicLabel.textContent = "Música ON";
+            musicIconOff.classList.add("hidden");
+            musicIconOn.classList.remove("hidden");
+          } catch (err) {
+            showToast("Agrega un archivo music.mp3 junto a index.html para activar la música.");
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
